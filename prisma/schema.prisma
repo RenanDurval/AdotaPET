@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum Role {
+  ADOTANTE
+  ABRIGO
+}
+
+enum PetStatus {
+  AVAILABLE
+  ADOPTED
+}
+
+enum Species {
+  DOG
+  CAT
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String?
+  role      Role     @default(ADOTANTE)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  shelter Shelter?
+}
+
+model Shelter {
+  id        String   @id @default(uuid())
+  name      String
+  bio       String?
+  location  String
+  contact   String
+  pixKey    String?
+  logoUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id])
+
+  pets Pet[]
+}
+
+model Pet {
+  id        String    @id @default(uuid())
+  name      String
+  species   Species
+  breed     String
+  age       String
+  size      String
+  gender    String
+  story     String
+  status    PetStatus @default(AVAILABLE)
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  healthInfo HealthItem[]
+  images     PetImage[]
+
+  shelterId String
+  shelter   Shelter @relation(fields: [shelterId], references: [id])
+}
+
+model PetImage {
+  id    String @id @default(uuid())
+  url   String
+  petId String
+  pet   Pet    @relation(fields: [petId], references: [id])
+}
+
+model HealthItem {
+  id      String @id @default(uuid())
+  content String
+  petId   String
+  pet     Pet    @relation(fields: [petId], references: [id])
+}
